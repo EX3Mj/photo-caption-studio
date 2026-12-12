@@ -15,7 +15,7 @@
   --button-fill: color-mix(in srgb, var(--accent) 32%, #f3edff);
   --button-hover: color-mix(in srgb, var(--accent) 44%, #f3edff);
   --button-tint: color-mix(in srgb, var(--accent) 12%, #faf6ff);
-  --caption-font: 500 69px CaptionJost, sans-serif;
+  --caption-font: 400 69px CaptionJost, sans-serif;
 }
 * { box-sizing: border-box; }
 [hidden] { display: none !important; }
