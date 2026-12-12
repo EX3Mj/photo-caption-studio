@@ -15,6 +15,7 @@ const ribbon = $("ribbon");
 const measure = $("measure");
 const save = $("save");
 const fileInput = $("file");
+const fileError = $("file-error");
 const status = $("status");
 const segmenter = typeof Intl.Segmenter === "function"
   ? new Intl.Segmenter("ru", { granularity: "grapheme" }) : null;
@@ -124,6 +125,7 @@ scalePreview();
 async function openFile(file) {
   if (!file || exporting) return;
   const version = ++generation;
+  fileError.textContent = "";
   const url = URL.createObjectURL(file);
   let adopted = false;
   loading = true;
@@ -137,7 +139,7 @@ async function openFile(file) {
     await img.decode().catch(() => { throw new Error("Не удалось прочитать изображение. Попробуйте другой файл."); });
     if (version !== generation) return;
     if (img.naturalWidth !== img.naturalHeight)
-      throw new Error(`Размер фото — ${img.naturalWidth} × ${img.naturalHeight}. Выберите квадратное изображение.`);
+      throw new Error(`Фото ${img.naturalWidth} × ${img.naturalHeight} не подходит. Выберите квадратное фото или обрежьте это до пропорций 1:1 и загрузите снова.`);
     const old = photo;
     img.id = "photo";
     img.alt = "Выбранная фотография";
@@ -152,7 +154,11 @@ async function openFile(file) {
     status.textContent = "";
     render();
   } catch (error) {
-    if (version === generation) status.textContent = error.message;
+    if (version === generation) {
+      status.textContent = "";
+      fileError.textContent = error.message;
+      fileError.scrollIntoView({ block: "nearest", behavior: "instant" });
+    }
   } finally {
     if (!adopted) URL.revokeObjectURL(url);
     if (version === generation) {
@@ -169,6 +175,7 @@ function clearEditor() {
   if (photo) URL.revokeObjectURL(photo.url);
   photo = null;
   fileInput.value = "";
+  fileError.textContent = "";
   caption.value = "";
   $("file-info").textContent = "";
   $("file-row").hidden = true;
